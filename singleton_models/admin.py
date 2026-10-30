@@ -13,13 +13,8 @@ class SingletonModelAdmin(admin.ModelAdmin):
         return self.model.objects.count() < 1
         
     def get_urls(self):
-        try:
-            # Prevent deprecation warnings on Django >= 1.4
-            from django.conf.urls import patterns, url
-        except ImportError:
-            # For compatibility with Django <= 1.3
-            from django.conf.urls.defaults import patterns, url
-        
+        from django.conf.urls import url
+
         def wrap(view):
             def wrapper(*args, **kwargs):
                 return self.admin_site.admin_view(view)(*args, **kwargs)
@@ -31,12 +26,12 @@ class SingletonModelAdmin(admin.ModelAdmin):
         info = self.model._meta.app_label, model_name
 
         urlpatterns = super(SingletonModelAdmin, self).get_urls()
-        urlpatterns = patterns('',
+        urlpatterns = [
             url(r'^$',
                 wrap(self.change_view),
                 {'object_id': '1'},
                 name='%s_%s_changelist' % info),
-        ) + urlpatterns
+        ] + urlpatterns
         
         return urlpatterns
         
