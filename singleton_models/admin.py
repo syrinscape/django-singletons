@@ -1,7 +1,7 @@
 from functools import update_wrapper
 from django.contrib import admin
-from django.utils.translation import ugettext as _
-from django.utils.encoding import force_text
+from django.utils.translation import gettext as _
+from django.utils.encoding import force_str
 from django.http import HttpResponseRedirect
 
 class SingletonModelAdmin(admin.ModelAdmin):
@@ -13,7 +13,7 @@ class SingletonModelAdmin(admin.ModelAdmin):
         return self.model.objects.count() < 1
         
     def get_urls(self):
-        from django.conf.urls import url
+        from django.urls import re_path as url
 
         def wrap(view):
             def wrapper(*args, **kwargs):
@@ -41,7 +41,7 @@ class SingletonModelAdmin(admin.ModelAdmin):
         """
         opts = obj._meta
 
-        msg = _('%(obj)s was changed successfully.') % {'obj': force_text(obj)}
+        msg = _('%(obj)s was changed successfully.') % {'obj': force_str(obj)}
         if "_continue" in request.POST:
             self.message_user(request, msg + ' ' + _("You may edit it again below."))
             return HttpResponseRedirect(request.path)
